@@ -1,0 +1,23 @@
+# Stray local artifacts (submodules carry their own gitignores)
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Env (never commit secrets)
+.env
+.env*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Local source material (the site ships its own copies in public/ and assets/)
+/Professional Modern CV Resume (1).jpg
+/Sahan Chathumina CV Resume.pdf
+/example 1.png
+/example 2.png
+/me.png
