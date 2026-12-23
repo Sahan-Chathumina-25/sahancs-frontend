@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Manrope, Playfair_Display } from "next/font/google";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { Preloader } from "@/components/layout/Preloader";
 import { siteConfig } from "@/data/site";
 import "./globals.css";
 
@@ -123,6 +124,7 @@ export default function RootLayout({
       className={`${bebas.variable} ${manrope.variable} ${playfair.variable}`}
     >
       <body>
+        <Preloader />
         <SiteHeader />
         <main id="main-content">{children}</main>
         <SiteFooter />

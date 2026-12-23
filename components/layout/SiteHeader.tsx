@@ -89,10 +89,21 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label={`${siteConfig.fullName} — home`}
-            className="font-display text-[1.7rem] uppercase leading-none tracking-[0.4em] text-ink transition-colors hover:text-purple"
-            style={{ fontFamily: "var(--font-display)" }}
+            className="group flex items-center gap-3.5"
           >
-            SAHAN
+            <img
+              src="/images/logo.png"
+              alt=""
+              width={51}
+              height={46}
+              className="h-[46px] w-auto translate-y-[-0.93px]"
+            />
+            <span
+              className="font-display text-[26px] uppercase leading-none tracking-[0.4em] text-ink transition-colors group-hover:text-purple"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              SAHAN
+            </span>
           </Link>
 
           <nav
@@ -157,11 +168,20 @@ export function SiteHeader() {
           className="surface-dark fixed inset-0 z-[60] flex flex-col lg:hidden"
         >
           <div className="container-site flex h-20 items-center justify-between">
-            <span
-              className="text-[1.7rem] uppercase leading-none tracking-[0.4em]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              SAHAN
+            <span className="flex items-center gap-3.5">
+              <img
+                src="/images/logo.png"
+                alt=""
+                width={51}
+                height={46}
+                className="h-[46px] w-auto translate-y-[-0.93px]"
+              />
+              <span
+                className="text-[26px] uppercase leading-none tracking-[0.4em]"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                SAHAN
+              </span>
             </span>
             <button
               ref={closeRef}
