@@ -128,6 +128,8 @@ export function ProjectInfoPanel({ project, className }: ProjectInfoPanelProps) 
                 href={project.liveUrl}
                 variant="primary"
                 className="flex-1 justify-center"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 View live website
                 <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.4} />

@@ -346,7 +346,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </p>
             </Reveal>
             <Reveal delay={80}>
-              <Button href={project.liveUrl} variant="light">
+              <Button href={project.liveUrl} variant="light" target="_blank" rel="noopener noreferrer">
                 Visit {domain}
                 <ArrowUpRight aria-hidden="true" size={15} strokeWidth={2.4} />
               </Button>
