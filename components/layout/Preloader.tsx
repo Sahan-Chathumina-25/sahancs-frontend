@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import anime from "animejs";
+import { lockBodyScroll, unlockBodyScroll } from "@/lib/scroll-lock";
 
 type PreloaderPhase = "intro" | "leaving" | "gone";
 
@@ -18,8 +19,14 @@ export function Preloader() {
     const stage = stageRef.current;
     if (!stage) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockBodyScroll();
+    /* The finish timer and the effect cleanup can both fire — release once. */
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      unlockBodyScroll();
+    };
 
     let disposed = false;
     let started = false;
@@ -35,7 +42,7 @@ export function Preloader() {
       leaveTimer = setTimeout(() => {
         if (disposed) return;
         setPhase("gone");
-        document.body.style.overflow = prevOverflow;
+        release();
       }, 1050);
     };
 
@@ -182,7 +189,7 @@ export function Preloader() {
       if (leaveTimer) clearTimeout(leaveTimer);
       if (fadeTimer) clearTimeout(fadeTimer);
       if (timeline) timeline.pause();
-      document.body.style.overflow = prevOverflow;
+      release();
     };
   }, []);
 

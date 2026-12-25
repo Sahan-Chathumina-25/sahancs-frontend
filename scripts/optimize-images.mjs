@@ -43,27 +43,45 @@ async function main() {
     );
   }
 
-  const shotDir = src("screenshots");
-  let shots = [];
+  const shotRoot = src("screenshots");
+  let slugs = [];
   try {
-    shots = (await readdir(shotDir)).filter((f) =>
-      /\.(png|jpe?g|webp)$/i.test(f),
-    );
+    slugs = (await readdir(shotRoot, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
   } catch {
-    shots = [];
+    slugs = [];
   }
 
-  if (shots.length === 0) {
-    console.log("No project screenshots found yet — skipping.");
+  if (slugs.length === 0) {
+    console.log("No project screenshot folders found yet — skipping.");
     return;
   }
 
   console.log("Project screenshots…");
-  for (const file of shots.sort()) {
-    const name = file.replace(/\.(png|jpe?g|webp)$/i, "");
-    await emit(path.join(shotDir, file), out("images", "projects", `${name}.webp`), 1600, {
-      quality: 82,
-    });
+  for (const slug of slugs) {
+    const dir = path.join(shotRoot, slug);
+    const files = (await readdir(dir))
+      .filter((file) => /\.(png|jpe?g|webp)$/i.test(file))
+      .sort();
+    if (files.length === 0) continue;
+
+    for (const file of files) {
+      const name = file.replace(/\.(png|jpe?g|webp)$/i, "");
+      await emit(path.join(dir, file), out("projects", slug, `${name}.webp`), 1600, {
+        quality: 82,
+      });
+    }
+
+    const main =
+      files.find((file) => /^desktop-home\./i.test(file)) ?? files[0];
+    await emit(
+      path.join(dir, main),
+      out("projects", slug, "thumbnail.webp"),
+      1200,
+      { quality: 78 },
+    );
   }
 }
 

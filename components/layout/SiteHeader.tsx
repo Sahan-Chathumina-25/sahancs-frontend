@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, Menu, X } from "lucide-react";
 import { navItems, siteConfig } from "@/data/site";
+import { lockBodyScroll, unlockBodyScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
@@ -30,8 +31,11 @@ export function SiteHeader() {
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockBodyScroll();
+    const restoreFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     closeRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -60,8 +64,9 @@ export function SiteHeader() {
 
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      unlockBodyScroll();
       document.removeEventListener("keydown", onKeyDown);
+      restoreFocus?.focus();
     };
   }, [open]);
 

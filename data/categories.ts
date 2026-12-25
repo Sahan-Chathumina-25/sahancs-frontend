@@ -85,6 +85,16 @@ export const categories: readonly ProjectCategory[] = [
     icon: "terminal",
     tone: "purple",
   },
+  {
+    slug: "other-technical-projects",
+    number: "08",
+    title: "Other Technical Projects",
+    filterLabel: "Other Technical",
+    description:
+      "Independent technical projects, cybersecurity research, security tools, experiments, and engineering work that demonstrate technical knowledge and problem-solving skills.",
+    icon: "shield",
+    tone: "purple",
+  },
 ];
 
 export const categorySlugs = categories.map((c) => c.slug);

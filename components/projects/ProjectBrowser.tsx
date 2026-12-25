@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Building2,
   Coffee,
   Layout,
   Plane,
+  Shield,
   ShoppingBag,
   Terminal,
   User,
@@ -27,18 +28,27 @@ const ICONS: Record<string, LucideIcon> = {
   user: User,
   layout: Layout,
   terminal: Terminal,
+  shield: Shield,
 };
 
 const ALL = "all";
 
 export function ProjectBrowser() {
-  const [active, setActive] = useState<string>(ALL);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  /* Category view lives in the URL (?category=slug) so views are linkable. */
+  const requested = searchParams.get("category");
+  const active = requested && getCategory(requested) ? requested : ALL;
 
   const published = getPublishedProjects();
   const filtered =
     active === ALL
       ? published
-      : published.filter((project) => project.categories.includes(active));
+      : published.filter((project) =>
+          [project.category, ...project.additionalCategories].includes(active),
+        );
   const activeCategory = active === ALL ? undefined : getCategory(active);
 
   const goToGrid = () => {
@@ -51,8 +61,9 @@ export function ProjectBrowser() {
     });
   };
 
-  const selectNiche = (slug: string) => {
-    setActive(slug);
+  const selectCategory = (slug: string) => {
+    const query = slug === ALL ? "" : `?category=${slug}`;
+    router.replace(`${pathname}${query}`, { scroll: false });
     goToGrid();
   };
 
@@ -68,7 +79,7 @@ export function ProjectBrowser() {
               <span className="text-purple">.</span>
             </>
           }
-          lead="Seven niches, one project per record — a project filed under two niches appears once, in both filters."
+          lead="Eight niches, one project per record — a project filed under two niches appears once, in both filters."
         />
       </Reveal>
 
@@ -82,7 +93,7 @@ export function ProjectBrowser() {
             <Reveal as="li" key={category.slug} delay={index * 50}>
               <button
                 type="button"
-                onClick={() => selectNiche(category.slug)}
+                onClick={() => selectCategory(category.slug)}
                 aria-pressed={isActive}
                 className={cn(
                   "card card-hover flex h-full w-full flex-col gap-3 p-6 text-left md:p-7",
@@ -157,7 +168,7 @@ export function ProjectBrowser() {
             type="button"
             className="pill"
             aria-pressed={active === ALL}
-            onClick={() => setActive(ALL)}
+            onClick={() => selectCategory(ALL)}
           >
             All
             <span className="pill-count">{published.length}</span>
@@ -169,7 +180,7 @@ export function ProjectBrowser() {
               type="button"
               className="pill"
               aria-pressed={active === category.slug}
-              onClick={() => setActive(category.slug)}
+              onClick={() => selectCategory(category.slug)}
             >
               {category.filterLabel}
               <span className="pill-count">
@@ -193,11 +204,13 @@ export function ProjectBrowser() {
         ) : (
           <div className="mt-12 border border-dashed border-line bg-surface px-6 py-16 text-center md:mt-16">
             <p className="display text-[clamp(1.75rem,4vw,2.5rem)]">
-              NOTHING HERE YET<span className="text-purple">.</span>
+              NEW PROJECTS
+              <br className="sm:hidden" /> COMING SOON
+              <span className="text-purple">.</span>
             </p>
             <p className="mx-auto mt-4 max-w-[46ch] text-sm leading-relaxed text-ink/70 md:text-base">
-              No published projects in this niche at the moment — but it is a
-              service I take on. Tell me what you need built.
+              Nothing published in this category yet — new projects coming soon.
+              Tell me what you need built and it could be the first.
             </p>
             <div className="mt-7 flex justify-center">
               <Button href="/contact" variant="outline">

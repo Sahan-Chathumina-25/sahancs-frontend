@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Lock } from "lucide-react";
 import type { Project } from "@/data/projects";
 import { getCategory } from "@/data/categories";
+import { getProjectCategories } from "@/data/projects";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,15 @@ interface ProjectCardProps {
   reverse?: boolean;
 }
 
+function getDomain(project: Project): string {
+  if (!project.liveUrl) return project.slug;
+  try {
+    return new URL(project.liveUrl).host.replace(/^www\./, "");
+  } catch {
+    return project.slug;
+  }
+}
+
 export function ProjectCard({
   project,
   index,
@@ -21,28 +31,43 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const number = String(index + 1).padStart(2, "0");
   const href = `/projects/${project.slug}`;
+  const categorySlugs = getProjectCategories(project);
 
   const image = (
-    <div className="relative overflow-hidden border border-line bg-surface">
-      <img
-        src={project.thumbnail}
-        width={1600}
-        height={1000}
-        alt={`${project.title} website screenshot`}
-        loading={layout === "featured" && index === 0 ? "eager" : "lazy"}
-        decoding="async"
-        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-[900ms] ease-out group-hover:scale-[1.035]"
-      />
-      <span className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center bg-ink text-[0.7rem] font-bold tracking-widest text-white">
-        {number}
-      </span>
+    <div className="browser-frame">
+      <div className="browser-bar !py-2" aria-hidden="true">
+        <div className="browser-dots">
+          <span className="browser-dot" />
+          <span className="browser-dot" />
+          <span className="browser-dot" />
+        </div>
+        <div className="browser-url !max-w-[14rem] !py-1">
+          <Lock size={9} strokeWidth={2.6} />
+          <span>{getDomain(project)}</span>
+        </div>
+        <span className="w-6 text-right text-[0.6rem] font-bold tracking-[0.14em] text-muted">
+          {number}
+        </span>
+      </div>
+      <div className="overflow-hidden">
+        <img
+          src={project.screens.thumbnail}
+          width={1200}
+          height={750}
+          alt={`${project.title} website screenshot`}
+          loading={layout === "featured" && index === 0 ? "eager" : "lazy"}
+          fetchPriority={layout === "featured" && index === 0 ? "high" : "auto"}
+          decoding="async"
+          className="aspect-[16/10] w-full object-cover object-top transition-transform duration-[900ms] ease-out group-hover:scale-[1.035]"
+        />
+      </div>
     </div>
   );
 
   const meta = (
     <div className="flex flex-wrap items-center gap-2">
       <Chip tone="purple">{project.type}</Chip>
-      {project.categories.map((slug) => (
+      {categorySlugs.map((slug) => (
         <Chip key={slug}>{getCategory(slug)?.title ?? slug}</Chip>
       ))}
     </div>

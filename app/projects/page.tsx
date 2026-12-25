@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
 import { ProjectBrowser } from "@/components/projects/ProjectBrowser";
@@ -32,7 +33,9 @@ export default function ProjectsPage() {
 
       <section className="section-sm">
         <div className="container-site">
-          <ProjectBrowser />
+          <Suspense fallback={null}>
+            <ProjectBrowser />
+          </Suspense>
         </div>
       </section>
 
