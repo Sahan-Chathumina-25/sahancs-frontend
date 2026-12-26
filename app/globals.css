@@ -1121,7 +1121,7 @@
   border-radius: 999px; /* counteract the global :focus-visible 2px radius */
 }
 
-/* Liquid-glass card — translucent light surface over the page */
+/* Contact card — solid light surface over the page */
 .ccard {
   position: absolute;
   right: 0;
@@ -1130,18 +1130,12 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 22px;
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(247, 244, 253, 0.6) 55%,
-    rgba(241, 236, 250, 0.64) 100%
-  );
+  background: #faf9fd;
   box-shadow:
     0 28px 56px -24px rgba(63, 45, 120, 0.35),
     0 8px 20px -12px rgba(34, 32, 43, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 0 0 1px rgba(118, 82, 197, 0.07);
-  backdrop-filter: blur(26px) saturate(1.6);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1338,9 +1332,6 @@
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
-  .ccard {
-    background: rgba(250, 249, 253, 0.96);
-  }
   .cfab__body {
     background: rgba(250, 249, 253, 0.96);
   }
