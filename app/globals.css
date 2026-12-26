@@ -32,6 +32,11 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* Keep the scrollbar lane permanent: hiding the scrollbar (body scroll
+       lock) would widen the viewport and shift fixed/centered content —
+       a visible jump when the preloader releases the lock on load. */
+    overflow-x: hidden;
+    overflow-y: scroll;
   }
 
   body {
