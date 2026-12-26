@@ -923,6 +923,444 @@
 }
 
 /* ============================================================
+   Liquid-glass contact trigger + "Get in touch" card
+   ============================================================ */
+.cfab-wrap {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right, 0px));
+  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  /* below header (50), mobile menu (60), lightbox (900), preloader (1000) */
+  z-index: 40;
+  /* entrance lands as the preloader fades out */
+  animation: cfab-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 3.4s both;
+}
+@media (min-width: 768px) {
+  .cfab-wrap {
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+    bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+@keyframes cfab-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Glass trigger — light translucent surface, subtle idle float */
+.cfab {
+  position: relative;
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The whole circle button hops — the icon rides along with a slight lag */
+.cfab__float {
+  display: block;
+  animation: cfab-bounce 3s 4.1s infinite;
+}
+.cfab__body {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  color: var(--color-purple);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(243, 239, 252, 0.74) 100%
+  );
+  box-shadow:
+    0 12px 28px -12px rgba(74, 54, 140, 0.38),
+    0 2px 6px -2px rgba(34, 32, 43, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -10px 18px -14px rgba(118, 82, 197, 0.3);
+  backdrop-filter: blur(14px) saturate(1.5);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease;
+}
+.cfab__glyph {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cfab__glyph svg {
+  display: block;
+}
+.cfab__glyph--close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+/* Icon bounce: softer amplitude so it stays near the middle of the circle
+   while the button takes the big hop. 0.15s behind: follow-through */
+.cfab__glyph--chat {
+  animation: cfab-bounce-soft 3s 4.25s infinite;
+}
+@keyframes cfab-bounce-soft {
+  0% {
+    transform: translateY(0) rotate(-4deg) scale(1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  25% {
+    transform: translateY(-5px) rotate(1deg) scale(1.03, 1.06);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+  }
+  50% {
+    transform: translateY(0) rotate(5deg) scale(1.06, 0.95);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  65% {
+    transform: translateY(-2.5px) rotate(2deg) scale(1.02, 1.03);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+  }
+  80% {
+    transform: translateY(0) rotate(-1deg) scale(1.03, 0.97);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    transform: translateY(0) rotate(-4deg) scale(1);
+  }
+}
+@keyframes cfab-bounce {
+  0% {
+    transform: translateY(0) rotate(-6deg) scale(1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  25% {
+    transform: translateY(-11px) rotate(1deg) scale(1.04, 1.1);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+  }
+  50% {
+    transform: translateY(0) rotate(8deg) scale(1.12, 0.9);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  65% {
+    transform: translateY(-5px) rotate(3deg) scale(1.03, 1.05);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+  }
+  80% {
+    transform: translateY(0) rotate(-2deg) scale(1.05, 0.95);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    transform: translateY(0) rotate(-6deg) scale(1);
+  }
+}
+.cfab[aria-expanded="true"] .cfab__glyph--chat {
+  animation-play-state: paused; /* hold the bounce phase; resumes seamlessly */
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6); /* used when animations are off (reduced motion) */
+}
+.cfab[aria-expanded="true"] .cfab__glyph--close {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+.cfab[aria-expanded="true"] .cfab__body {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(240, 234, 252, 0.88) 100%
+  );
+  color: var(--color-purple-deep);
+  box-shadow:
+    0 16px 34px -14px rgba(74, 54, 140, 0.44),
+    0 2px 6px -2px rgba(34, 32, 43, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -10px 18px -14px rgba(118, 82, 197, 0.34);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cfab:hover .cfab__body {
+    transform: translateY(-0.125rem) scale(1.05);
+    color: var(--color-purple-deep);
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.97) 0%,
+      rgba(240, 234, 252, 0.86) 100%
+    );
+    box-shadow:
+      0 18px 36px -14px rgba(74, 54, 140, 0.45),
+      0 3px 8px -3px rgba(34, 32, 43, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -10px 18px -14px rgba(118, 82, 197, 0.32);
+  }
+}
+.cfab:active .cfab__body {
+  transform: scale(0.94);
+  transition-duration: 0.1s;
+}
+.cfab:focus-visible {
+  outline: 2px solid var(--color-purple);
+  outline-offset: 3px;
+  border-radius: 999px; /* counteract the global :focus-visible 2px radius */
+}
+
+/* Liquid-glass card — translucent light surface over the page */
+.ccard {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.875rem);
+  width: min(20.75rem, calc(100vw - 2.5rem));
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(247, 244, 253, 0.6) 55%,
+    rgba(241, 236, 250, 0.64) 100%
+  );
+  box-shadow:
+    0 28px 56px -24px rgba(63, 45, 120, 0.35),
+    0 8px 20px -12px rgba(34, 32, 43, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(118, 82, 197, 0.07);
+  backdrop-filter: blur(26px) saturate(1.6);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.75rem) scale(0.92);
+  transform-origin: bottom right;
+  transition:
+    opacity 0.28s ease,
+    transform 0.42s cubic-bezier(0.34, 1.24, 0.5, 1),
+    visibility 0s linear 0.42s;
+}
+.ccard.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.34s ease 0.04s,
+    transform 0.62s cubic-bezier(0.34, 1.3, 0.5, 1) 0.04s,
+    visibility 0s linear 0s;
+}
+/* One-shot glass reflection sweeping across the panel on open */
+.ccard::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.55) 46%,
+    rgba(255, 255, 255, 0.16) 54%,
+    transparent 68%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+  z-index: 1;
+}
+.ccard.is-open::before {
+  animation: ccard-sweep 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.14s 1 both;
+}
+@keyframes ccard-sweep {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+
+.ccard__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 1.0625rem 1.25rem 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.ccard__heading::before {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+.ccard__list {
+  display: flex;
+  flex-direction: column;
+}
+.ccard__row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid rgba(34, 32, 43, 0.07);
+  color: inherit;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.26s ease,
+    transform 0.34s cubic-bezier(0.4, 0, 1, 1),
+    background-color 0.25s ease;
+}
+.ccard__row:last-child {
+  border-bottom: 0;
+}
+/* Staggered row reveal while the panel unfolds */
+.ccard.is-open .ccard__row {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.36s ease var(--row-delay, 0s),
+    transform 0.6s cubic-bezier(0.34, 1.3, 0.5, 1) var(--row-delay, 0s),
+    background-color 0.25s ease;
+}
+.ccard.is-open .ccard__row:nth-child(1) {
+  --row-delay: 0.1s;
+}
+.ccard.is-open .ccard__row:nth-child(2) {
+  --row-delay: 0.18s;
+}
+.ccard__tile {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: linear-gradient(
+    150deg,
+    rgba(234, 241, 252, 0.95) 0%,
+    rgba(234, 241, 252, 0.6) 100%
+  );
+  color: var(--color-blue);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(34, 32, 43, 0.05);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.ccard__row--wa .ccard__tile {
+  background: linear-gradient(
+    150deg,
+    rgba(37, 211, 102, 0.17) 0%,
+    rgba(37, 211, 102, 0.08) 100%
+  );
+  color: #16a34a;
+}
+.ccard__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.ccard__title {
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ccard__detail {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ccard__chev {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: rgba(34, 32, 43, 0.3);
+  transition:
+    color 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Desktop: glass-highlight hover, icon lift, arrow slide */
+@media (hover: hover) and (pointer: fine) {
+  .ccard__row:hover {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.42) 100%
+    );
+  }
+  .ccard__row:hover .ccard__tile {
+    transform: translateY(-1px) scale(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 4px 8px -4px rgba(34, 32, 43, 0.14);
+  }
+  .ccard__row:hover .ccard__chev {
+    color: var(--color-purple);
+    transform: translateX(3px);
+  }
+}
+.ccard__row:active {
+  background: rgba(255, 255, 255, 0.8);
+}
+.ccard__row:focus-visible {
+  outline: 2px solid var(--color-purple);
+  outline-offset: -2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Graceful fallback where backdrop-filter is unsupported */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .ccard {
+    background: rgba(250, 249, 253, 0.96);
+  }
+  .cfab__body {
+    background: rgba(250, 249, 253, 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfab-wrap,
+  .cfab__float,
+  .cfab__glyph--chat {
+    animation: none;
+    opacity: 1;
+  }
+  .ccard,
+  .ccard.is-open,
+  .ccard__row,
+  .ccard.is-open .ccard__row {
+    transition: visibility 0s;
+    transform: none;
+  }
+  .ccard.is-open::before {
+    animation: none;
+  }
+}
+
+/* ============================================================
    Scrollbar (subtle)
    ============================================================ */
 @supports (scrollbar-width: thin) {
