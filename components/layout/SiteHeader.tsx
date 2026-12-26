@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDownToLine, Menu, X } from "lucide-react";
 import { navItems, siteConfig } from "@/data/site";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/scroll-lock";
@@ -163,16 +163,24 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {open ? (
+      {/* Kept mounted (hidden) so it can animate in and out smoothly */}
+      <div
+        id="mobile-menu"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        aria-hidden={!open}
+        inert={!open}
+        className={cn(
+          "surface-dark fixed inset-0 z-[60] flex flex-col lg:hidden",
+          open && "is-open",
+        )}
+      >
         <div
-          id="mobile-menu"
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-          className="surface-dark fixed inset-0 z-[60] flex flex-col lg:hidden"
+          className="mm-item container-site flex h-20 items-center justify-between"
+          style={{ "--i": 0 } as CSSProperties}
         >
-          <div className="container-site flex h-20 items-center justify-between">
             <span className="flex items-center gap-3.5">
               <img
                 src="/images/logo.png"
@@ -210,9 +218,10 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "group flex items-baseline gap-4 border-b border-white/10 py-4 transition-colors",
+                  "mm-item group flex items-baseline gap-4 border-b border-white/10 py-4 transition-colors",
                   isActive(item.href) ? "text-purple" : "text-white",
                 )}
+                style={{ "--i": index + 1 } as CSSProperties}
               >
                 <span className="text-[0.65rem] font-semibold tracking-[0.2em] text-white/40">
                   {String(index + 1).padStart(2, "0")}
@@ -230,14 +239,14 @@ export function SiteHeader() {
               href={siteConfig.cvHref}
               download="Sahan-Chathumina-CV.pdf"
               onClick={() => setOpen(false)}
-              className="btn btn-primary mt-8 self-start"
+              className="btn btn-primary mm-item mt-8 self-start"
+              style={{ "--i": navItems.length + 1 } as CSSProperties}
             >
               <ArrowDownToLine aria-hidden="true" size={14} />
               Download CV
             </Link>
           </nav>
         </div>
-      ) : null}
     </>
   );
 }
